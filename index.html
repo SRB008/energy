@@ -214,8 +214,7 @@ const MONTHS = ["January","February","March","April","May","June","July","August
 const DAYS = [31,28,31,30,31,30,31,31,30,31,30,31];
 // From default-energy-usage.csv (peak kWh, off-peak kWh, gas kWh)
 const DEFAULT_USAGE = [
-  [285,38,1520],[255,34,1330],[255,34,1045],[225,47,713],[225,30,380],[225,30,238],
-  [240,32,190],[240,32,238],[240,32,475],[255,34,808],[255,34,1188],[255,68,1378]
+  [215,32,1420],[200,28,1250],[200,28,805],[170,32,550],[170,25,380],[170,25,238],[180,24,190],[180,24,238],[180,24,475],[190,26,808],[190,26,1188],[190,50,1378]
 ].map(([p,o,g],i)=>({month:i+1, elec_peak_kwh:p, elec_offpeak_kwh:o, gas_kwh:g}));
 
 const state = { email:null, pin:null, tariffs:[], usage:clone(DEFAULT_USAGE), fuel:"elec" };
