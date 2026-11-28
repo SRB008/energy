@@ -7,13 +7,13 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <style>
 :root{
-  --bg:#f5f6f8; --card:#fff; --ink:#1c2230; --muted:#667085; --line:#e3e6ec;
+  --bg:#f5f6f8; --card:#fff; --ink:#1c2230; --muted:#667085; --line:#e3e6ec; --divider:#9aa3b2;
   --accent:#2563eb; --accent-soft:#e8efff; --elec:#d97706; --elec-soft:#fdf3e3;
   --gas:#0d9488; --gas-soft:#e2f5f3; --good:#15803d; --good-soft:#e7f6ec; --bad:#b42318; --bad-soft:#fdecea;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#11151c; --card:#1a2029; --ink:#e7eaf0; --muted:#98a2b3; --line:#2b3340;
+    --bg:#11151c; --card:#1a2029; --ink:#e7eaf0; --muted:#98a2b3; --line:#2b3340; --divider:#5a6577;
     --accent:#6c9bff; --accent-soft:#1d2a45; --elec:#f2a43a; --elec-soft:#33281a;
     --gas:#3cc7b8; --gas-soft:#15302d; --good:#4ade80; --good-soft:#173322; --bad:#f97066; --bad-soft:#3a1d1b;
   }
@@ -63,7 +63,7 @@ td.num, th.num{font-variant-numeric:tabular-nums}
 .stat .l{font-size:12px;color:var(--muted);font-weight:600}
 .stat.elec{background:var(--elec-soft)} .stat.elec .v{color:var(--elec)}
 .stat.gas{background:var(--gas-soft)} .stat.gas .v{color:var(--gas)}
-.result{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}
+.result{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:16px 0;border-bottom:3px solid var(--divider);align-items:center}
 .result:last-child{border-bottom:0}
 .result .name{font-weight:700}
 .result .cost{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
@@ -160,11 +160,17 @@ td.actions .btn{margin-left:4px}
         <div class="grid" style="margin-top:12px" id="usageTotals"></div>
       </div>
       <div class="card">
-        <div class="subtabs">
-          <button class="e active" data-fuel="elec">Electricity</button>
-          <button class="g" data-fuel="gas">Gas</button>
+        <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div class="subtabs" style="margin:0">
+            <button class="e active" data-fuel="elec">Electricity</button>
+            <button class="g" data-fuel="gas">Gas</button>
+          </div>
+          <div class="row" style="gap:6px">
+            <button class="btn sm" id="usageDown" style="background:var(--good-soft);color:var(--good);border-color:var(--good)" title="Decrease every month's usage shown below by 5%">−5%</button>
+            <button class="btn sm" id="usageUp" style="background:var(--bad-soft);color:var(--bad);border-color:var(--bad)" title="Increase every month's usage shown below by 5%">+5%</button>
+          </div>
         </div>
-        <p class="muted small" style="margin-top:0">Drag a slider or type a kWh figure. Changes save automatically.</p>
+        <p class="muted small" style="margin-top:0">Drag a slider or type a kWh figure, or use ±5% to scale every month shown. Changes save automatically.</p>
         <div id="months"></div>
       </div>
     </div>
@@ -400,6 +406,15 @@ async function saveUsage(){
   try { await rpc("energy_save_usage", { p_usage: state.usage }); $("saveState").textContent = "Saved ✓"; }
   catch(e){ $("saveState").textContent = "Save failed: " + e.message; }
 }
+// Scale every month of the fuel currently displayed (electricity = peak + off-peak, or gas)
+function scaleUsage(factor){
+  FIELDS[state.fuel].forEach(([k]) => state.usage.forEach(u => { u[k] = Math.max(0, Math.round(u[k] * factor)); }));
+  renderUsage();
+  queueSave();
+}
+$("usageUp").onclick = () => scaleUsage(1.05);
+$("usageDown").onclick = () => scaleUsage(0.95);
+
 $("resetUsage").onclick = async () => {
   if (!confirm("Reset all monthly usage to the default figures?")) return;
   clearTimeout(saveTimer);
