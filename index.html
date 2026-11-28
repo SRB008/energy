@@ -63,6 +63,10 @@ td.num, th.num{font-variant-numeric:tabular-nums}
 .stat .l{font-size:12px;color:var(--muted);font-weight:600}
 .stat.elec{background:var(--elec-soft)} .stat.elec .v{color:var(--elec)}
 .stat.gas{background:var(--gas-soft)} .stat.gas .v{color:var(--gas)}
+#usageTotals .stat[data-fuel],#meUsage .stat[data-fuel]{cursor:pointer;transition:box-shadow .15s}
+#usageTotals .stat[data-fuel]:hover,#meUsage .stat[data-fuel]:hover{box-shadow:0 0 0 2px currentColor}
+#usageTotals .stat.elec[data-fuel],#meUsage .stat.elec[data-fuel]{color:var(--elec)} #usageTotals .stat.gas[data-fuel],#meUsage .stat.gas[data-fuel]{color:var(--gas)}
+#usageTotals .stat .l,#meUsage .stat .l{color:var(--muted)}
 .result{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:16px 0;border-bottom:3px solid var(--divider);align-items:center}
 .result:last-child{border-bottom:0}
 .result .name{font-weight:700}
@@ -320,9 +324,9 @@ function renderAll(){ renderMe(); renderUsage(); renderTariffs(); }
 function statsHTML(){
   const t = totals();
   return `
-    <div class="stat elec"><div class="l">Electricity</div><div class="v">${fmtK(t.peak+t.off)} kWh</div></div>
-    <div class="stat elec"><div class="l">Peak / off-peak</div><div class="v" style="font-size:17px">${fmtK(t.peak)} / ${fmtK(t.off)}</div></div>
-    <div class="stat gas"><div class="l">Gas</div><div class="v">${fmtK(t.gas)} kWh</div></div>
+    <div class="stat elec" data-fuel="elec"><div class="l">Electricity</div><div class="v">${fmtK(t.peak+t.off)} kWh</div></div>
+    <div class="stat elec" data-fuel="elec"><div class="l">Peak / off-peak</div><div class="v" style="font-size:17px">${fmtK(t.peak)} / ${fmtK(t.off)}</div></div>
+    <div class="stat gas" data-fuel="gas"><div class="l">Gas</div><div class="v">${fmtK(t.gas)} kWh</div></div>
     <div class="stat"><div class="l">Total</div><div class="v">${fmtK(t.peak+t.off+t.gas)} kWh</div></div>`;
 }
 
@@ -356,10 +360,24 @@ function renderMe(){
 
 /* ---------- usage ---------- */
 const FIELDS = { elec: [["elec_peak_kwh","Peak",1000],["elec_offpeak_kwh","Off-peak",1000]], gas: [["gas_kwh","Gas",4000]] };
-document.querySelectorAll(".subtabs button").forEach(b => b.onclick = () => {
-  state.fuel = b.dataset.fuel;
-  document.querySelectorAll(".subtabs button").forEach(x => x.classList.toggle("active", x === b));
+function setFuel(fuel){
+  state.fuel = fuel;
+  document.querySelectorAll(".subtabs button").forEach(x => x.classList.toggle("active", x.dataset.fuel === fuel));
   renderUsage();
+}
+document.querySelectorAll(".subtabs button").forEach(b => b.onclick = () => setFuel(b.dataset.fuel));
+// Clicking an electricity or gas summary tile opens that fuel's sliders
+$("usageTotals").addEventListener("click", e => {
+  const tile = e.target.closest(".stat[data-fuel]");
+  if (tile) setFuel(tile.dataset.fuel);
+});
+// On the Me tab, a tile jumps to the Usage tab with that fuel's sliders open
+$("meUsage").addEventListener("click", e => {
+  const tile = e.target.closest(".stat[data-fuel]");
+  if (!tile) return;
+  showTab("usage");
+  setFuel(tile.dataset.fuel);
+  window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
 function renderUsage(){
