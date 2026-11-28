@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Energy Prices</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <style>
 :root{
   --bg:#f5f6f8; --card:#fff; --ink:#1c2230; --muted:#667085; --line:#e3e6ec;
@@ -22,7 +23,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-ap
 header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
 .wrap{max-width:1000px;margin:0 auto;padding:0 16px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 6px}
-h1{font-size:19px;margin:0}
+h1{font-size:19px;margin:0;display:flex;align-items:center;gap:10px}
+.logo{width:32px;height:32px;flex:none}
 .who{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 nav{display:flex;gap:4px}
 nav button{border:0;background:none;color:var(--muted);font:inherit;font-weight:600;padding:10px 16px;border-bottom:3px solid transparent;cursor:pointer}
@@ -105,7 +107,7 @@ td.actions .btn{margin-left:4px}
 <body>
 <header>
   <div class="wrap">
-    <div class="top"><h1>⚡ Energy Prices</h1><div class="who" id="who"></div></div>
+    <div class="top"><h1><img src="favicon.svg" alt="" class="logo">Energy Prices</h1><div class="who" id="who"></div></div>
     <nav id="tabs">
       <button data-tab="me" class="active">Me</button>
       <button data-tab="usage">Usage</button>
