@@ -304,15 +304,15 @@ async function loadData(){
 /* ---------- cost calculation ---------- */
 // Per month: days × (elec daily + gas daily) + peak kWh × peak unit + off-peak kWh × off-peak unit + gas kWh × gas unit
 function tariffCost(t){
-  let standing = 0, elec = 0, gas = 0;
+  let standing = 0, standE = 0, standG = 0, elec = 0, gas = 0;
   const months = state.usage.map((u,i) => {
-    const s = DAYS[i] * (t.elec_day + t.gas_day);
+    const sE = DAYS[i] * t.elec_day, sG = DAYS[i] * t.gas_day, s = sE + sG;
     const e = u.elec_peak_kwh * t.elec_peak_unit + u.elec_offpeak_kwh * t.elec_offpeak_unit;
     const g = u.gas_kwh * t.gas_unit;
-    standing += s; elec += e; gas += g;
-    return { s, e, g, total: s + e + g };
+    standing += s; standE += sE; standG += sG; elec += e; gas += g;
+    return { s, sE, sG, e, g, total: s + e + g };
   });
-  return { standing, elec, gas, total: standing + elec + gas, months };
+  return { standing, standE, standG, elec, gas, total: standing + elec + gas, months };
 }
 function totals(){
   return state.usage.reduce((a,u) => ({ peak:a.peak+u.elec_peak_kwh, off:a.off+u.elec_offpeak_kwh, gas:a.gas+u.gas_kwh }), {peak:0,off:0,gas:0});
@@ -345,13 +345,13 @@ function renderMe(){
       <div class="cost">${fmtGBP(c.total)}</div>
       <div class="bar"><span style="width:${max ? (c.total/max*100).toFixed(1) : 0}%"></span></div>
       <div class="detail">
-        ${fmtGBP(c.total/12)}/month avg · Electricity ${fmtGBP(c.elec)} · Gas ${fmtGBP(c.gas)} · Daily charges ${fmtGBP(c.standing)}
+        <b>${fmtGBP(c.total/12)}/month avg</b> (all energy) · Electricity ${fmtGBP(c.elec)} · Gas ${fmtGBP(c.gas)}<br>Daily charges ${fmtGBP(c.standing)} (Electricity ${fmtGBP(c.standE)} · Gas ${fmtGBP(c.standG)})
         ${i>0 ? ` · <b>${fmtGBP(c.total-best)}</b> more than cheapest` : ""}
         <details><summary>Monthly breakdown</summary>
           <div class="scroll"><table style="margin-top:6px">
-            <thead><tr><th>Month</th><th class="num">Days</th><th class="num">Daily charges</th><th class="num">Electricity</th><th class="num">Gas</th><th class="num">Total</th></tr></thead>
-            <tbody>${c.months.map((m,k) => `<tr><td>${MONTHS[k]}</td><td class="num">${DAYS[k]}</td><td class="num">${fmtGBP(m.s)}</td><td class="num">${fmtGBP(m.e)}</td><td class="num">${fmtGBP(m.g)}</td><td class="num"><b>${fmtGBP(m.total)}</b></td></tr>`).join("")}
-            <tr><td><b>Year</b></td><td class="num">365</td><td class="num"><b>${fmtGBP(c.standing)}</b></td><td class="num"><b>${fmtGBP(c.elec)}</b></td><td class="num"><b>${fmtGBP(c.gas)}</b></td><td class="num"><b>${fmtGBP(c.total)}</b></td></tr></tbody>
+            <thead><tr><th>Month</th><th class="num">Days</th><th class="num">Daily elec</th><th class="num">Daily gas</th><th class="num">Electricity</th><th class="num">Gas</th><th class="num">Total</th></tr></thead>
+            <tbody>${c.months.map((m,k) => `<tr><td>${MONTHS[k]}</td><td class="num">${DAYS[k]}</td><td class="num">${fmtGBP(m.sE)}</td><td class="num">${fmtGBP(m.sG)}</td><td class="num">${fmtGBP(m.e)}</td><td class="num">${fmtGBP(m.g)}</td><td class="num"><b>${fmtGBP(m.total)}</b></td></tr>`).join("")}
+            <tr><td><b>Year</b></td><td class="num">365</td><td class="num"><b>${fmtGBP(c.standE)}</b></td><td class="num"><b>${fmtGBP(c.standG)}</b></td><td class="num"><b>${fmtGBP(c.elec)}</b></td><td class="num"><b>${fmtGBP(c.gas)}</b></td><td class="num"><b>${fmtGBP(c.total)}</b></td></tr></tbody>
           </table></div>
         </details>
       </div>
